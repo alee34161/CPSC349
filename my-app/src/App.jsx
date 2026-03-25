@@ -14,12 +14,19 @@ export default function App() {
   const searchTimeout = useRef(null)
 
   async function fetchMovies(search, sort, page) {
-    let url
+    let url;
+
     if (search.trim()) {
-      url = `${API_URL}/search/movie?api_key=${API_KEY}&query=${search}&page=${page}`
+        url = `${API_URL}/search/movie?api_key=${API_KEY}&query=${search}`
     } else {
-      url = `${API_URL}/discover/movie?api_key=${API_KEY}&sort_by=${sort}&page=${page}`
+        url = `${API_URL}/discover/movie?api_key=${API_KEY}`
     }
+
+    if (sort) {
+      url += `&sort_by=${sort}`
+    }
+
+    url += `&page=${page}`;
 
     try {
       const response = await fetch(url)
@@ -27,15 +34,6 @@ export default function App() {
       setTotalPage(data.total_pages || 1)
       let results = data.results || []
 
-      if (sort === 'releaseAsc') {
-        results.sort((a, b) => new Date(a.release_date) - new Date(b.release_date))
-      } else if (sort === 'releaseDesc') {
-        results.sort((a, b) => new Date(b.release_date) - new Date(a.release_date))
-      } else if (sort === 'ratingAsc') {
-        results.sort((a, b) => a.vote_average - b.vote_average)
-      } else if (sort === 'ratingDesc') {
-        results.sort((a, b) => b.vote_average - a.vote_average)  
-      }
 
       setMovies(results)
       } catch (error) {
@@ -45,7 +43,7 @@ export default function App() {
 
   useEffect(() => {
     fetchMovies(searchValue, sortValue, currentPage)
-  }), [];
+  }, []);
 
     function handleSearch(e) {
         const value = e.target.value
@@ -96,10 +94,10 @@ export default function App() {
                     />
                     <select id="sortSelect" value={sortValue} onChange={handleSort}>
                         <option value="">Sort By</option>
-                        <option value="releaseAsc">Release Date (Asc)</option>
-                        <option value="releaseDesc">Release Date (Desc)</option>
-                        <option value="ratingAsc">Rating (Asc)</option>
-                        <option value="ratingDesc">Rating (Desc)</option>
+                        <option value="primary_release_date.asc">Release Date (Asc)</option>
+                        <option value="primary_release_date.desc">Release Date (Desc)</option>
+                        <option value="vote_average.asc">Rating (Asc)</option>
+                        <option value="vote_average.desc">Rating (Desc)</option>
                     </select>
                 </div>
             </header>
